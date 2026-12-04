@@ -101,49 +101,6 @@ function openTab(event, tabName)
 
     document.getElementById(tabName).style.display = "block";
     event.currentTarget.className += " active";
-
-    console.log("Selected tab:", tabName);
-    console.log("Selected tab display:", document.getElementById(tabName).style.display);
-    console.log("CSV tab display:", document.getElementById("view_csv").style.display);
-    console.log("Database tab display:", document.getElementById("view_database").style.display);
-
-    let dbTab = document.getElementById("view_database");
-    let dbTable = dbTab.querySelector("");
-
-    let csvTab = document.getElementById("view_csv");
-    let csvTable = csvTab.querySelector("micro_table");
-
-    let debug = document.getElementById("debug_output");
-
-    if (!debug) {
-        debug = document.createElement("pre");
-        debug.id = "debug_output";
-        document.body.appendChild(debug);
-    }
-
-    debug.textContent =
-        "DATABASE TABLE\n" +
-        "Rows: " + dbTable.rows.length +
-        "\nDisplay: " + getComputedStyle(dbTable).display +
-        "\nVisibility: " + getComputedStyle(dbTable).visibility +
-        "\nWidth: " + dbTable.getBoundingClientRect().width +
-        "\n\nCSV TABLE\n" +
-        "Rows: " + csvTable.rows.length +
-        "\nDisplay: " + getComputedStyle(csvTable).display +
-        "\nVisibility: " + getComputedStyle(csvTable).visibility +
-        "\nWidth: " + csvTable.getBoundingClientRect().width;
-    
-    console.log("CSV container:", 
-    getComputedStyle(document.getElementById("view_csv")).display);
-
-    console.log("Database container:", 
-    getComputedStyle(document.getElementById("view_database")).display);
-
-    console.log("CSV table:", 
-    getComputedStyle(document.getElementById("micro_table")).display);
-
-    console.log("Database table:", 
-    getComputedStyle(document.getElementById("data_table")).display);
 }
 
 /* This function loads the database */
@@ -151,6 +108,7 @@ async function loadDatabase()
 {
     try
     {
+        //Replace the IP address with the AWS public IP address
         const response = await fetch("http://54.183.209.146:8000/database");
         console.log(response);
 
@@ -187,11 +145,11 @@ async function loadDatabase()
             schema: "main",
             create: true
         });
-        console.log("Created JSON from path here"); 
+        //console.log("Created JSON from path here"); Debug
 
         let totalRows = await conn.query("SELECT COUNT(*) AS count FROM complete_database");
         let rows = totalRows.toArray()[0].count;
-        console.log("Rows: " + rows);
+        //console.log("Rows: " + rows); Debug
         let pageTotal = Math.ceil(Number(rows) / 20);
 
         data_table_body_states['totalPages'] = pageTotal;
@@ -220,13 +178,15 @@ async function loadDatabase()
             " FROM complete_database");*/
         
         
-        console.log("Table results fetched");
+        //console.log("Table results fetched"); Debug
+
         //Close database connection
         await conn.close();
-        console.log("Successfully retrieved database"); 
+        
+        //console.log("Successfully retrieved database"); Debug
 
         //Display study data in tables
-        console.log("Displaying Database HTML now");
+        //console.log("Displaying Database HTML now"); Debug
 
         document.getElementById("dataPageCount").innerText = data_table_body_states['currentPage'];
         document.getElementById("dataPageTotal").innerText = data_table_body_states['totalPages'];
@@ -249,7 +209,7 @@ async function loadDatabase()
         }
         
         displayHTML(data_entries, "data_table_body", "data_header_row");
-        console.log("Database HTML successfully displayed");
+        //console.log("Database HTML successfully displayed"); Debug
     }
     catch(error)
     {
@@ -270,14 +230,14 @@ document.getElementById("csvTab").addEventListener("click", function(e)
 
 document.getElementById("dataTab").addEventListener("click", async(e) =>
 {
-    console.log("Opening database tab");
+    //console.log("Opening database tab"); Debug
     openTab(e, "view_database");
 
     await loadDatabase();
 
-    console.log("CSV table count:", document.querySelectorAll("#micro_table").length);
+    /*console.log("CSV table count:", document.querySelectorAll("#micro_table").length);
     console.log("CSV table parent:", document.getElementById("micro_table").parentElement.parentElement.parentElement.id);
-    console.log("Database table count:", document.querySelectorAll("#data_table").length);
+    console.log("Database table count:", document.querySelectorAll("#data_table").length); Debug*/
 });
 
 document.getElementById("defaultOpen").click();
@@ -289,7 +249,7 @@ document.getElementById("defaultOpen").click();
 document.getElementById("accession_search_form").addEventListener("submit", async(e) =>
 {
     e.preventDefault();
-    console.log("Submit fired");
+    //console.log("Submit fired"); Debug
     let accession_code = document.getElementById("accessionCodeSearch").value;
 
     await getAccession(accession_code);
@@ -300,7 +260,7 @@ document.getElementById("accession_search_form").addEventListener("submit", asyn
 document.getElementById("database_save").addEventListener("click", async(e) =>
 {
     e.preventDefault();
-    console.log("Trying to add study data to database");
+    //console.log("Trying to add study data to database"); Debug
 
     addToDatabase(); 
 });
@@ -324,41 +284,42 @@ async function getAccession(accessionCode)
     try
     {
         console.log("Response successful");
+        //Replace the IP address with the AWS public IP address
         const responseString = "http://54.183.209.146:8000/fetch/" + accessionCode;
         const response = await fetch(responseString);
         let result = await response.json();
-        console.log("Response result received");
+        /*console.log("Response result received");
 
         console.log(result.status);
         console.log(result.accession);
-        console.log(result.data);
+        console.log(result.data); Debug*/
 
         //Open database connection
         const conn = await db.connect();
-        console.log("Database connected");
+        //console.log("Database connected"); Debug
 
         //let query_string = "CREATE TABLE IF NOT EXISTS study_data AS SELECT * FROM read_json_auto(?," + result.data + ");";
-        console.log("result.data length:", result.data.length);
-        console.log("result.data first row:", result.data[0]);
+        /*console.log("result.data length:", result.data.length);
+        console.log("result.data first row:", result.data[0]); Debug*/
 
         let dataStr = JSON.stringify(result.data);
-        console.log("JSON stringified");
+        //console.log("JSON stringified"); Debug
 
         //console.log("Data length:", dataArray.length);
         //console.log("Data preview:", JSON.stringify(dataArray.slice(0, 2)));
 
         studyData = result.data;
-        console.log("Saved in session storage");
+        //console.log("Saved in session storage"); Debug
         await db.registerFileText("study_data.json", dataStr);
-        console.log("Registered as file text");
+        //console.log("Registered as file text"); Debug
         //Two separate tables so we don't cross-contaminate the tables in the other tabs
         
         await conn.query('DROP TABLE IF EXISTS study_data;') 
-        console.log("Table dropped");
+        //console.log("Table dropped"); Debug
         //await conn.query(`CREATE TABLE study_data AS SELECT * FROM read_json_auto('study_data.json');`);
 
-	console.log("dataStr length:", dataStr.length);
-	console.log("dataStr preview:", dataStr.substring(0, 200));
+	/*console.log("dataStr length:", dataStr.length);
+	console.log("dataStr preview:", dataStr.substring(0, 200)); debug*/
 
         await conn.insertJSONFromPath("study_data.json", {
             name: "study_data",
@@ -366,19 +327,10 @@ async function getAccession(accessionCode)
             create: true
         });
         console.log("Table created");
-        
-        /*let study_results = await conn.query("SELECT source_study, accession, alias, center_name, " + 
-            "broker_name, title, taxon_id, scientific_name, common_name, description," + 
-            "bio_material, culture_collection, specimen_voucher, collected_by," + 
-            "collection_date, country, host, identified_by, isolation_source," + 
-            "lat_lon, lab_host, environmental_sample, mating_type, sex," + 
-            "cell_type, dev_stage, tissue_type, cultivar, ecotype," + 
-            "isolate, strain, sub_species, cell_line, serotype, serovar," +
-            "custom_attributes FROM study_data;");*/
 
         let totalRows = await conn.query("SELECT COUNT(*) AS count FROM study_data");
         let rows = totalRows.toArray()[0].count;
-        console.log("Rows: " + rows);
+        //console.log("Rows: " + rows); Debug
         let pageTotal = Math.ceil(Number(rows) / 20);
         study_table_body_states['totalPages'] = pageTotal;
         
@@ -386,14 +338,14 @@ async function getAccession(accessionCode)
         let offset = 0;
 
         let study_results = await conn.query("SELECT * FROM study_data LIMIT " + limit + " OFFSET " + offset);
-        console.log("Table results fetched");
+        //console.log("Table results fetched"); Debug
 
         //Close database connection
         await conn.close();
-        console.log("Successfully uploaded database"); 
+        //console.log("Successfully uploaded database"); Debug
 
         //Display study data in tables
-        console.log("Displaying HTML now");
+        //console.log("Displaying HTML now"); Debug
         displayHTML(study_results, "study_table_body", "study_header_row");
 
         document.getElementById("studyPageCount").innerText = study_table_body_states['currentPage'];
@@ -416,7 +368,7 @@ async function getAccession(accessionCode)
             nextButton.disabled = true;
         }
 
-        console.log("HTML successfully displayed");
+        //console.log("HTML successfully displayed"); Debug
 
         //alert("Study Data accessed successfully");
     }
@@ -439,7 +391,7 @@ async function getAccession(accessionCode)
 async function addToDatabase()
 {
     let studyInfo = studyData;
-    console.log("StudyInfo: " + studyData);
+    //console.log("StudyInfo: " + studyData); Debug
 
     if(studyInfo == "" || !studyInfo)
     {
@@ -454,6 +406,7 @@ async function addToDatabase()
         let data = studyInfo;
         console.log("Data parsed");
 
+        //Replace the IP address with the AWS public IP address
         const response = await fetch("http://54.183.209.146:8000/submit", 
         {
             method: "POST",
@@ -466,15 +419,14 @@ async function addToDatabase()
 
         const result = await response.json();
         
-        console.log(JSON.stringify(result, null, 2));
+        /*console.log(JSON.stringify(result, null, 2));
+        console.log("Loading database"); Debug*/
 
-        console.log("Loading database");
         await loadDatabase();
         //alert("Study data uploaded to database.");
     }
     catch(error)
     {
-        console.log("It goes wrong here");
         console.log(error);
     }
 }
@@ -488,7 +440,7 @@ async function addToDatabase()
 document.getElementById("study_csv_download").addEventListener("click", async(e) =>
 {
     e.preventDefault();
-    console.log("Downloading as CSV file");
+    //console.log("Downloading as CSV file"); Debug
 
     studyInfo = studyData; //okay why are you not working 
 
@@ -502,8 +454,9 @@ document.getElementById("study_csv_download").addEventListener("click", async(e)
     {
         //let data = JSON.parse(studyInfo); 
         let data = studyInfo;
-        console.log("Data parsed");
+        //console.log("Data parsed"); Debug
 
+        //Replace the IP address with the AWS public IP address
         const response = await fetch("http://54.183.209.146:8000/download", 
         {
             method: "POST",
@@ -524,7 +477,7 @@ document.getElementById("study_csv_download").addEventListener("click", async(e)
 
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         
-        console.log(JSON.stringify(result, null, 2));
+        //console.log(JSON.stringify(result, null, 2)); Debug
         //alert("Study data uploaded to database.");
     }
     catch(error)
@@ -569,7 +522,7 @@ document.getElementById("file_form").addEventListener("submit", async e => {
 
         let totalRows = await conn.query("SELECT COUNT(*) AS count FROM micro_data");
         let rows = totalRows.toArray()[0].count;
-        console.log("Rows: " + rows);
+        //console.log("Rows: " + rows); Debug
         let pageTotal = Math.ceil(Number(rows) / 20);
         micro_table_body_states['totalPages'] = pageTotal;
         
@@ -615,17 +568,17 @@ document.getElementById("file_form").addEventListener("submit", async e => {
 
 document.getElementById("micro_prev_button").addEventListener("click", async e => {
     e.preventDefault();
-    console.log("Prev button clicked");
+    //console.log("Prev button clicked"); Debug
     const conn = await db.connect();
 
     let page = micro_table_body_states['currentPage'];
-    console.log("Current page: " + page);
+    //console.log("Current page: " + page); Debug
     let totalPages = micro_table_body_states['totalPages'];
     let limit = micro_table_body_states['rowDisplay'];
 
-    console.log("Calculating new page");
+    //console.log("Calculating new page"); Debug
     page = page - 1; 
-    console.log("New page count: " + page);
+    //console.log("New page count: " + page); Debug
 
     if(page <= 0)
     {
@@ -635,7 +588,7 @@ document.getElementById("micro_prev_button").addEventListener("click", async e =
     
     if(page == 1)
     {
-        console.log("Disabling prev button");
+        //console.log("Disabling prev button"); Debug
         //perhaps also put this in displayHTML
         let prevButton = document.getElementById("micro_prev_button");
         prevButton.disabled = true;
@@ -643,7 +596,7 @@ document.getElementById("micro_prev_button").addEventListener("click", async e =
 
     if(page <= totalPages)
     {
-        console.log("Enabling next button");
+        //console.log("Enabling next button"); Debug
         let nextButton = document.getElementById("micro_next_button");
         nextButton.disabled = false;
     }
@@ -653,11 +606,11 @@ document.getElementById("micro_prev_button").addEventListener("click", async e =
 
     document.getElementById("microPageCount").innerText = micro_table_body_states['currentPage'];
 
-    console.log("Calculating offset");
+    // console.log("Calculating offset"); Debug
     let offset = (page - 1) * limit; 
-    console.log("Offset: " + offset);
+    /*console.log("Offset: " + offset);
 
-    console.log("Displaying next table page");
+    console.log("Displaying next table page"); Debug*/
 
     let params = micro_table_body_states['searchParameters'];
     let result; 
@@ -677,17 +630,17 @@ document.getElementById("micro_prev_button").addEventListener("click", async e =
 
 document.getElementById("micro_next_button").addEventListener("click", async e => {
     e.preventDefault();
-    console.log("Next button clicked");
+    // console.log("Next button clicked"); Debug
     const conn = await db.connect();
 
     let page = micro_table_body_states['currentPage'];
-    console.log("Current page: " + page);
+    // console.log("Current page: " + page); Debug
     let totalPages = micro_table_body_states['totalPages'];
     let limit = micro_table_body_states['rowDisplay'];
 
-    console.log("Calculating new page");
+    //console.log("Calculating new page"); Debug
     page = page + 1; 
-    console.log("New page count: " + page);
+    //console.log("New page count: " + page); Debug
 
     if(page > totalPages)
     {
@@ -713,7 +666,7 @@ document.getElementById("micro_next_button").addEventListener("click", async e =
     micro_table_body_states['currentPage'] = page;
     document.getElementById("microPageCount").innerText = micro_table_body_states['currentPage'];
 
-    console.log("Calculating offset");
+    // console.log("Calculating offset"); Debug
     let offset = (page - 1) * limit; 
 
     let params = micro_table_body_states['searchParameters'];
@@ -756,7 +709,7 @@ document.getElementById("micro_next_button").addEventListener("click", async e =
 document.getElementById("custom_attribute_search_form").addEventListener("submit", async(e) =>
 {
     e.preventDefault(); 
-    console.log("Searching from CSV");
+    //console.log("Searching from CSV"); Debug
 
     //Note: Will likely change name of this variable later
     let isEmpty = true; 
@@ -782,7 +735,7 @@ document.getElementById("custom_attribute_search_form").addEventListener("submit
     
     const data = await conn.query("SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_name = 'micro_data'");
     let count = data.toArray()[0].count;
-    console.log("Count from information schema: " + count);
+    //console.log("Count from information schema: " + count); Debug
     if(count == 0)
     {
         alert("Please upload CSV file first.");
@@ -804,7 +757,7 @@ document.getElementById("custom_attribute_search_form").addEventListener("submit
     }
 
 
-    console.log("Creating search string");
+    // console.log("Creating search string"); Debug
     //Note: Need to error check for if they try to search and the table is empty
     //createSearchString dynamically builds the query string
 
@@ -822,13 +775,13 @@ document.getElementById("custom_attribute_search_form").addEventListener("submit
             " LIMIT " + limit + " OFFSET " + offset;*/
     let query_count = "SELECT COUNT(*) AS count FROM micro_data WHERE " + searchConditions;
      
-    console.log("Query string: " + query_count);
+    //console.log("Query string: " + query_count); Debug
     //Obtain rows from database table
     let rowCounts = await conn.query(query_count);
 
     let rows = rowCounts.toArray()[0].count;
-    console.log("Total rows: " + rows);
-    console.log("Total pages: " + Math.ceil(Number(rows) / 20));
+    /*console.log("Total rows: " + rows);
+    console.log("Total pages: " + Math.ceil(Number(rows) / 20)); Debug*/
 
     micro_table_body_states['currentPage'] = 1; 
     micro_table_body_states['totalPages'] = Math.ceil(Number(rows) / 20);
@@ -839,8 +792,8 @@ document.getElementById("custom_attribute_search_form").addEventListener("submit
     let query_string = "SELECT * FROM micro_data WHERE " + searchConditions + " LIMIT " + limit + " OFFSET " + offset;
     let result = await conn.query(query_string);
 
-    console.log("Count query: " + query_count);
-    console.log("Data query: " + query_string);
+    /*console.log("Count query: " + query_count);
+    console.log("Data query: " + query_string); Debug*/
 
     document.getElementById("numberStudies").innerText = rows;
     document.getElementById("search_results").style.display = "block";
@@ -890,7 +843,7 @@ function createSearchString(formId)
 
 
     searchConditions = searchConditions.join(" AND ");
-    console.log("Search Conditions: " + searchConditions);
+    // console.log("Search Conditions: " + searchConditions); Debug
     return searchConditions;
 }
 
@@ -946,8 +899,8 @@ function displayHTML(result, tableBody, headerName)
         coli.id = "col_" + columns[i] + "_" + tableBody;
         //console.log("coli.id: " + coli.id);
         colgroup.appendChild(coli);
-        console.log("Generated column ID:", coli.id);
-        console.log("Looking for:", document.getElementById("col_common_name_micro_table_body"));
+        /*console.log("Generated column ID:", coli.id);
+        console.log("Looking for:", document.getElementById("col_common_name_micro_table_body")); Debug*/
 
         thead.insertAdjacentHTML("beforeend", "<th>" + columns[i] + "</th>");
     }
@@ -1140,7 +1093,7 @@ function toggleAllColumns()
 document.getElementById("custom_attribute_search_form_database").addEventListener("submit", async(e) =>
 {
     e.preventDefault(); 
-    console.log("Searching database");
+    //console.log("Searching database"); Debug
     
     //Note: Will likely change name of this variable later
     //let customAttributes = document.getElementById("customAttributeData").value;
@@ -1171,7 +1124,7 @@ document.getElementById("custom_attribute_search_form_database").addEventListene
     
     const data = await conn.query("SELECT COUNT(*) AS count FROM information_schema.tables WHERE table_name = 'complete_database'");
     let count = data.toArray()[0].count;
-    console.log("Count from information schema: " + count);
+    //console.log("Count from information schema: " + count); Debug
     if(count == 0)
     {
         alert("Please add data to database.");
@@ -1192,7 +1145,7 @@ document.getElementById("custom_attribute_search_form_database").addEventListene
         return;
     }
 
-    console.log("Creating search string");
+    //console.log("Creating search string"); Debug
 
     //Note: Need to error check for if they try to search and the table is empty
     //createSearchString dynamically builds the query string
@@ -1226,7 +1179,7 @@ document.getElementById("custom_attribute_search_form_database").addEventListene
 
     let query_string = "SELECT * FROM complete_database WHERE " + searchConditions + " LIMIT " + limit + " OFFSET " + offset;
     
-    console.log("Query string: " + query_string);
+    //console.log("Query string: " + query_string); Debug
     //Obtain rows from database table
     let result = await conn.query(query_string);
 
@@ -1234,7 +1187,7 @@ document.getElementById("custom_attribute_search_form_database").addEventListene
     //This amount is determined from the entire database
     //Not just the limited results
     count = result.toArray().length;
-    console.log("Result length: " + count);
+    //console.log("Result length: " + count); Debug
 
     document.getElementById("numberStudiesData").innerText = count;
     document.getElementById("search_results_data").style.display = "block";
@@ -1260,49 +1213,48 @@ document.getElementById("custom_attribute_search_form_database").addEventListene
 
 document.getElementById("data_prev_button").addEventListener("click", async e => {
     e.preventDefault();
-    console.log("Prev button clicked");
+    //console.log("Prev button clicked"); Debug
     const conn = await db.connect();
 
     let page = data_table_body_states['currentPage'];
-    console.log("Current page: " + page);
+    //console.log("Current page: " + page); Debug
     let totalPages = data_table_body_states['totalPages'];
     let limit = data_table_body_states['rowDisplay'];
 
-    console.log("Calculating new page");
+    //console.log("Calculating new page"); Debug
     page = page - 1; 
-    console.log("New page count: " + page);
+    //console.log("New page count: " + page); Debug
 
     if(page <= 0)
     {
-        console.log("Page out of bounds < 0");
+        //console.log("Page out of bounds < 0"); Debug
         return; 
     }
     
     if(page == 1)
     {
-        console.log("Disabling prev button");
-        //perhaps also put this in displayHTML
+        //console.log("Disabling prev button"); Debug
         let prevButton = document.getElementById("data_prev_button");
         prevButton.disabled = true;
     }
 
     if(page <= totalPages)
     {
-        console.log("Enabling next button");
+        //console.log("Enabling next button"); Debug
         let nextButton = document.getElementById("data_next_button");
         nextButton.disabled = false;
     }
 
-    console.log("Updating current page display");
+    //console.log("Updating current page display"); Debug
     data_table_body_states['currentPage'] = page;
 
     document.getElementById("dataPageCount").innerText = data_table_body_states['currentPage'];
 
-    console.log("Calculating offset");
+    //console.log("Calculating offset"); Debug
     let offset = (page - 1) * limit; 
-    console.log("Offset: " + offset);
+    //console.log("Offset: " + offset); Debug
 
-    console.log("Displaying next table page");
+    //console.log("Displaying next table page"); Debug
 
     let params = data_table_body_states['searchParameters'];
     let result; 
@@ -1322,17 +1274,17 @@ document.getElementById("data_prev_button").addEventListener("click", async e =>
 
 document.getElementById("data_next_button").addEventListener("click", async e => {
     e.preventDefault();
-    console.log("Next button clicked");
+    //console.log("Next button clicked"); Debug
     const conn = await db.connect();
 
     let page = data_table_body_states['currentPage'];
-    console.log("Current page: " + page);
+    //console.log("Current page: " + page); Debug
     let totalPages = data_table_body_states['totalPages'];
     let limit = data_table_body_states['rowDisplay'];
 
-    console.log("Calculating new page");
+    //console.log("Calculating new page"); Debug
     page = page + 1; 
-    console.log("New page count: " + page);
+    //console.log("New page count: " + page); Debug
 
     if(page > totalPages)
     {
@@ -1358,7 +1310,7 @@ document.getElementById("data_next_button").addEventListener("click", async e =>
     data_table_body_states['currentPage'] = page;
     document.getElementById("dataPageCount").innerText = data_table_body_states['currentPage'];
 
-    console.log("Calculating offset");
+    //console.log("Calculating offset"); Debug
     let offset = (page - 1) * limit; 
 
     let params = data_table_body_states['searchParameters'];
@@ -1382,7 +1334,7 @@ document.getElementById("data_next_button").addEventListener("click", async e =>
 document.getElementById("database_csv_download").addEventListener("click", async(e) =>
 {
     e.preventDefault();
-    console.log("Downloading database as CSV file");
+    //console.log("Downloading database as CSV file"); Debug
 
     let studyInfo = databaseInfo;
 
@@ -1396,8 +1348,9 @@ document.getElementById("database_csv_download").addEventListener("click", async
     {
         //let data = JSON.parse(studyInfo); 
         let data = studyInfo;
-        console.log("Data parsed");
+        //console.log("Data parsed"); Debug
 
+        //Replace the IP address with the AWS public IP address
         const response = await fetch("http://54.183.209.146:8000/download", 
         {
             method: "POST",
