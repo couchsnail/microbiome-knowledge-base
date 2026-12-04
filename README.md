@@ -1,9 +1,9 @@
 # microbiome-knowledge-base
 [UNDER CONSTRUCTION]
-A respository for the knowledge base for the Microbiome Metadata Crisis.
+A prototype respository for the knowledge base for the Microbiome Metadata Crisis.
 
 # Project Overview
-This repository is designed as a prototype knowledge base for the Microbiome Metadata Crisis (MMC) projects. It contains scripts to scrape data from ENA and is planned to contain integration with LLM for data analysis. 
+This repository is designed as a prototype knowledge base for the Microbiome Metadata Crisis (MMC) projects. It contains scripts to scrape data from ENA and is planned to contain integration with LLM for data analysis. As a result, there are commented out lines of debugging code. 
 
 Currently, Claude Code is being integrated with the database functions. 
 
@@ -23,6 +23,7 @@ This project requires:
 - pgadmin4
 - FastAPI
 - sqlalchemy
+- AWS (the specific one being used to host is ???)
 - [More installations to be added later]
 
 # Data
@@ -172,7 +173,7 @@ python fetch_ena_samples.py --accession-codes PRJEB11419 PRJNA545312
 python classify_ena_samples.py "*_samples.csv" -o out/classified.csv --compress zip
 ```
 
-## How to Run Webpage (TO BE UPDATED):
+## How to Run Webpage Locally:
 In order to run/host the webpage, you must first do several things:
 1) Download and follow the set-up instructions for pgadmin4, seen here: https://www.pgadmin.org/download/. Enable the default settings and select the following add-ons: 
 2) Create a database called microbiome_data. The names of databases and tables may be adjusted for readability later on. 
@@ -204,7 +205,11 @@ In order to run/host the webpage, you must first do several things:
     View Database
     Allows the user to view the entire database. The user can then filter and query data. They can also download the information as a CSV. The user can also view the database by inputting the following command in the command line: /Library/PostgreSQL/18/bin/psql -U postgres -d microbiome_data -c "SELECT * FROM micro_data;"
     ```
-10) MORE TO BE ADDED AS HOSTING BECOMES UPDATED
+
+## How to Run Webpage on AWS
+1) Create a ??? (I forgot how I did this)
+2) Install everything: blah blah blah blah
+3) Go to the public IP address. The basic functionality from the VS Code version should be running fine. However, you may be required to clean up any files that are stored on the AWS Cloud. Storage. Thing. 
 
 ## A note on data
 The CSVs (fetched and classified) are large and are git-ignored on purpose —
