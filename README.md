@@ -23,8 +23,10 @@ This project requires:
 - pgadmin4
 - FastAPI
 - sqlalchemy
-- AWS (the specific one being used to host is ???)
-- [More installations to be added later]
+- uvicorn
+- pydantic
+- dotenv
+- An AWS EC2 Instance of Your Choosing
 
 # Data
 All data used for this project comes from the European Nucleotide Archive (ENA) and PubMed. 
@@ -205,11 +207,83 @@ In order to run/host the webpage, you must first do several things:
     View Database
     Allows the user to view the entire database. The user can then filter and query data. They can also download the information as a CSV. The user can also view the database by inputting the following command in the command line: /Library/PostgreSQL/18/bin/psql -U postgres -d microbiome_data -c "SELECT * FROM micro_data;"
     ```
+**IMPORTANT NOTE: The current version of the code has been modified to work on AWS. As a result, the local DuckDB might not be able to be saved.**
 
 ## How to Run Webpage on AWS
-1) Create a ??? (I forgot how I did this)
-2) Install everything: blah blah blah blah
-3) Go to the public IP address. The basic functionality from the VS Code version should be running fine. However, you may be required to clean up any files that are stored on the AWS Cloud. Storage. Thing. 
+1) Create an AWS EC2 instance. For the purposes of launching the prototype, an Ubuntu t2micro instance was used. When the instance is created, make sure to save the key-value pair as a .pem file. Additionally, click on the instance's ID > Security -> Inbound Rules. Allow the ports 22 and 8000 to be added.
+2) Access your local instance via the commands below. To find the public IP address, click on the instance's information. It should be displayed on top. This public IP address should be replaced where indicated via comments. 
+   ```
+   chmod 400 /path/to/your-key.pem
+   ssh -i /path/to/your-key.pem ubuntu@your-ec2-public-ip
+   ```
+
+3) If they are not already installed, make sure to install all of the required add-ons.
+   ```
+   sudo apt update
+   sudo apt install -y git python3-pip python3-venv postgresql postgresql-contrib
+   ```
+4) Clone this GitHub repository to your EC2 instance.
+  ```
+   git clone https://github.com/couchsnail/microbiome-knowledge-base.git
+   ```
+5) Enter the repository. Much like the local webpage example, create a .env file (and add it to gitignore) with the following properties:
+  ```
+   DB_PASSWORD=[YOUR PASSWORD]
+   DB_USER=postgres
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=microbiome_data
+   ```
+6) Set up the postgreSQL database. First, run:
+  ```
+  sudo systemctl start postgresql
+  sudo systemctl enable postgresql
+  ```
+  Then, create the database locally. Run this command:
+  ```
+  sudo -u postgres psql
+  ```
+  This will let you access PostGreSQL locally. Once inside, run the following commands:
+  ```
+  CREATE DATABASE microbiome_data;
+  \password postgres
+  \q
+  ```
+  The first command creates the database. The second lets you reset the password to match DB_PASSWORD. \q lets you quit.
+7) Set up the API. To do this, you'll need uvicorn. In order to ensure uvicorn and the API keep running perpetually, it'll need to be set up as a systemd service. 
+   Run the following command:
+   ```
+   sudo nano /etc/systemd/system/fastapi.service
+   ```
+   
+   This will create a file that you can edit and that the system will find to access the API. Add in the following:
+   ```
+   [Unit]
+   Description=FastAPI application
+   After=network.target
+
+   [Service]
+   User=ubuntu
+   WorkingDirectory=/home/ubuntu/microbiome-knowledge-base
+   Environment="PYTHONPATH=/home/ubuntu/microbiome-knowledge-base"
+   ExecStart=python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8000
+   Restart=always
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   Run the following commands:
+   ```
+   sudo systemctl daemon-reload
+   sudo systemctl enable fastapi
+   sudo systemctl restart fastapi
+   sudo systemctl status fastapi
+   ```
+   If the status says it's running, then test to see if it works by heading to: http://your-public-ip:8000/docs.
+8) Head to http://your-public-ip:8000. The site should be functional.
+
+
 
 ## A note on data
 The CSVs (fetched and classified) are large and are git-ignored on purpose —
