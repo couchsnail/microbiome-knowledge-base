@@ -31,7 +31,6 @@
 
    """
 from fastapi import FastAPI
-# from ena_accessor import fetch
 from scripts.fetch_ena_samples import run, addToDatabase, retrieveDatabase, downloadCSV# note: immensely janky right now
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
@@ -98,7 +97,6 @@ Calls addToDatabase() from fetch_ena_samples
 def submit(data: DataFrame):
     df = pd.DataFrame(data.dataframe)
     addToDatabase(df)
-    # tsv_data = createTSV()
     return {"status": "ok"}
 
 """
