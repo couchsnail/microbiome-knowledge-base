@@ -21,11 +21,6 @@ This project requires:
 - `pip install -r requirements.txt`  (pandas, requests, numpy)
 - Network access to ENA (https://www.ebi.ac.uk/ena).
 - pgadmin4
-- FastAPI
-- sqlalchemy
-- uvicorn
-- pydantic
-- dotenv
 - An AWS EC2 Instance of Your Choosing
 
 # Data
