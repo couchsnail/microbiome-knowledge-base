@@ -435,3 +435,6 @@ FodyWeavers.xsd
 mmc_sample_reading/
 data/
 MMC1_ENA_sample_metadata.csv
+
+# docs folder for summaries on LLM usage
+docs/ai-assistance/
